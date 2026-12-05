@@ -21,3 +21,7 @@ Para validar la estructura de un JSON con `mcpServers`: `python doctor.py --lang
 ## Hardware Intelligence
 
 DXGI diferencia memoria dedicada y compartida. La memoria compartida no se suma a la VRAM. Usa `python doctor.py --lang es --bits 8` para cambiar la precisión nominal. Los cálculos no garantizan compatibilidad. Consulta [la metodología](hardware.md).
+
+## Vista previa para Windows
+
+Consulta [la guía de Windows](windows.md). El ejecutable se genera en GitHub Actions; solo se puede descargar cuando la compilación finaliza correctamente. Para compartir un informe reducido, usa `python doctor.py --json --share-safe` o `python doctor.py --share-safe --export informe-publico.json`. No garantiza anonimato.
