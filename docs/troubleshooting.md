@@ -1,13 +1,16 @@
 # Troubleshooting
 
+## GPU or VRAM unknown
+GPU detection is best-effort. NVIDIA SMI requires a working driver and executable. Windows CIM identifies adapters but does not supply reliable dedicated memory for all devices; AMD/Intel VRAM is unknown on Windows. Linux DRM memory depends on driver support. macOS unified memory is not counted as dedicated VRAM.
+
 ## Ollama not reachable
-Check whether Ollama is installed and running. The tool checks only 127.0.0.1:11434; custom ports and remote hosts are not supported yet. See https://ollama.com for installation instructions.
+Ollama is optional. Hardware checks still work. Only 127.0.0.1:11434 is checked.
 
-## Model capabilities are null
-The local service may not provide capability metadata. This is unknown, not proof that a feature is unsupported. Check the model documentation.
+## Model capabilities unknown
+Metadata is not always available. Unknown is not proof of incompatibility.
 
-## Low available RAM
-Close unnecessary applications if appropriate. Model memory needs vary with quantization, context size and runtime. This version does not predict whether a model fits.
+## RAM guidance
+The suggested model parameter ranges are conservative heuristics based on available RAM, intended for small quantized CPU models. Runtime, quantization, context and overhead vary; they do not guarantee a model will fit.
 
-## Python cannot import psutil
-Run python -m pip install -r requirements.txt using the same interpreter as doctor.py.
+## Missing Python dependencies
+Run python -m pip install -r requirements.txt using the same interpreter.
