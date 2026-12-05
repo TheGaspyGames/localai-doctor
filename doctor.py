@@ -1,8 +1,8 @@
-"""Read-only diagnostics for a local Ollama environment."""
+"""Read-only diagnostics for local AI environments."""
 import json
 import platform
 import shutil
-import sys
+from integrations import check_local_api, check_mcp_file
 from hardware import detect_gpus, model_tier
 from display import render_report
 from urllib import request, error
@@ -10,12 +10,12 @@ from urllib import request, error
 import psutil
 
 BASE = "http://127.0.0.1:11434"
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 
 
-def query(path, payload=None):
+def query(path, payload=None, base=BASE):
     data = None if payload is None else json.dumps(payload).encode("utf-8")
-    req = request.Request(BASE + path, data=data,
+    req = request.Request(base + path, data=data,
                           headers={"Content-Type": "application/json"})
     # Ignore proxy environment variables and reject redirects to other hosts.
     class NoRedirect(request.HTTPRedirectHandler):
@@ -23,13 +23,16 @@ def query(path, payload=None):
             return None
     opener = request.build_opener(request.ProxyHandler({}), NoRedirect())
     with opener.open(req, timeout=3) as response:
-        result = json.loads(response.read(2_000_001))
+        raw = response.read(2_000_001)
+        if len(raw) > 2_000_000:
+            raise ValueError("Response exceeds size limit")
+        result = json.loads(raw)
     if not isinstance(result, dict):
         raise ValueError("Expected a JSON object")
     return result
 
 
-def diagnose(fetch=query, gpu_probe=detect_gpus):
+def diagnose(fetch=query, gpu_probe=detect_gpus, api_probe=None, mcp_path=None):
     ram = psutil.virtual_memory()
     report = {
         "os": platform.system(),
@@ -41,7 +44,12 @@ def diagnose(fetch=query, gpu_probe=detect_gpus):
         "models": [],
         "notes": [],
     }
+    report["version"] = VERSION
     report["gpus"] = gpu_probe()
+    if api_probe is not None:
+        report["local_api"] = api_probe()
+    if mcp_path is not None:
+        report["mcp"] = check_mcp_file(mcp_path)
     report["model_tier"] = model_tier(report["ram_available_gib"])
     try:
         models = fetch("/api/tags").get("models")
@@ -79,8 +87,11 @@ def main():
     parser.add_argument("--lang", choices=["en", "es"], default="en")
     parser.add_argument("--json", action="store_true", help="Print machine-readable JSON")
     parser.add_argument("--export", metavar="PATH", help="Save JSON to a new local file")
+    parser.add_argument("--lm-studio", action="store_true", help="Check local OpenAI-compatible API on port 1234")
+    parser.add_argument("--mcp-config", metavar="PATH", help="Inspect an MCP JSON file without executing servers")
     args = parser.parse_args()
-    report = diagnose()
+    probe = (lambda: check_local_api(lambda: query("/v1/models", base="http://127.0.0.1:1234"))) if args.lm_studio else None
+    report = diagnose(api_probe=probe, mcp_path=args.mcp_config)
     encoded = json.dumps(report, indent=2, ensure_ascii=True)
     if args.export:
         try:
