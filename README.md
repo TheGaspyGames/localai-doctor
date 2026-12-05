@@ -16,9 +16,11 @@ On Windows, use `py` if needed.
 
 ## Features
 
-- OS, Python, total and available RAM.
+- OS, Python, CPU architecture, core counts, OS-reported AVX/AVX2 availability, total and available RAM.
+- Windows DXGI inventory with dedicated and shared memory reported separately.
+- Model weight estimates at 4, 8 or 16 bits and a RAM-only readiness rubric. See [methodology](docs/hardware.md).
 - Best-effort GPU inventory using NVIDIA SMI, Windows CIM, Linux DRM and macOS system_profiler.
-- VRAM when reported by NVIDIA SMI or Linux DRM; otherwise unknown. Shared memory is not treated as dedicated VRAM.
+- Dedicated video memory when reported by DXGI, NVIDIA SMI or Linux DRM; otherwise unknown. Shared memory is not treated as dedicated VRAM.
 - Optional Ollama loopback checks and reported model capabilities.
 - Opt-in LM Studio-compatible API check on port 1234; any compatible local API at that address may respond.
 - Opt-in MCP JSON structure validation, without exposing configuration contents.
@@ -27,6 +29,7 @@ On Windows, use `py` if needed.
 
 ```sh
 python doctor.py --json
+python doctor.py --lang es --bits 8
 python doctor.py --lang es --lm-studio
 python doctor.py --lang es --mcp-config path/to/config.json
 python doctor.py --lang es --export report.json
@@ -39,7 +42,7 @@ The tool does not download or run models, change system settings, or send report
 
 ## Status
 
-Version 0.3.0 development preview. Version 0.2.0 was tested on Windows with AMD graphics and without Ollama. New API and MCP checks are not yet validated on real installations. Windows AMD/Intel dedicated VRAM remains unknown. Not affiliated with Ollama, LocalAI or Anthropic.
+Version 0.4.0 development preview. Version 0.3.0 was validated on Windows without active Ollama/LM Studio and with a synthetic MCP configuration. DXGI needs real hardware validation. Not affiliated with Ollama, LocalAI or Anthropic.
 
 See [troubleshooting](docs/troubleshooting.md), [Spanish guide](docs/es.md), [contributing](CONTRIBUTING.md) and [roadmap](ROADMAP.md).
 

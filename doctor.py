@@ -4,13 +4,14 @@ import platform
 import shutil
 from integrations import check_local_api, check_mcp_file
 from hardware import detect_gpus, model_tier
+from intelligence import cpu_info, model_estimates, readiness
 from display import render_report
 from urllib import request, error
 
 import psutil
 
 BASE = "http://127.0.0.1:11434"
-VERSION = "0.3.0"
+VERSION = "0.4.0"
 
 
 def query(path, payload=None, base=BASE):
@@ -32,7 +33,7 @@ def query(path, payload=None, base=BASE):
     return result
 
 
-def diagnose(fetch=query, gpu_probe=detect_gpus, api_probe=None, mcp_path=None):
+def diagnose(fetch=query, gpu_probe=detect_gpus, api_probe=None, mcp_path=None, cpu_probe=cpu_info, bits=4):
     ram = psutil.virtual_memory()
     report = {
         "os": platform.system(),
@@ -46,6 +47,9 @@ def diagnose(fetch=query, gpu_probe=detect_gpus, api_probe=None, mcp_path=None):
     }
     report["version"] = VERSION
     report["gpus"] = gpu_probe()
+    report["cpu"] = cpu_probe()
+    report["model_estimates"] = model_estimates(report["ram_available_gib"], bits)
+    report["readiness"] = readiness(report["ram_available_gib"])
     if api_probe is not None:
         report["local_api"] = api_probe()
     if mcp_path is not None:
@@ -89,9 +93,10 @@ def main():
     parser.add_argument("--export", metavar="PATH", help="Save JSON to a new local file")
     parser.add_argument("--lm-studio", action="store_true", help="Check local OpenAI-compatible API on port 1234")
     parser.add_argument("--mcp-config", metavar="PATH", help="Inspect an MCP JSON file without executing servers")
+    parser.add_argument('--bits', type=int, choices=[4, 8, 16], default=4, help='Nominal weight precision for estimates')
     args = parser.parse_args()
     probe = (lambda: check_local_api(lambda: query("/v1/models", base="http://127.0.0.1:1234"))) if args.lm_studio else None
-    report = diagnose(api_probe=probe, mcp_path=args.mcp_config)
+    report = diagnose(api_probe=probe, mcp_path=args.mcp_config, bits=args.bits)
     encoded = json.dumps(report, indent=2, ensure_ascii=True)
     if args.export:
         try:

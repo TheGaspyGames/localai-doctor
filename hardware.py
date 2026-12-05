@@ -1,4 +1,5 @@
 """Best-effort GPU inventory; unknown memory stays unknown."""
+from dxgi import windows_adapters
 import csv
 import json
 import platform
@@ -38,8 +39,12 @@ def parse_nvidia(output):
     return cards
 
 
-def detect_gpus(system=None, run=run_probe, drm_root=Path("/sys/class/drm")):
+def detect_gpus(system=None, run=run_probe, drm_root=Path("/sys/class/drm"), dxgi_probe=windows_adapters):
     system = system or platform.system()
+    if system == 'Windows':
+        dxgi_cards = dxgi_probe()
+        if dxgi_cards:
+            return dxgi_cards
     cards = parse_nvidia(run(["nvidia-smi", "--query-gpu=name,memory.total",
                               "--format=csv,noheader,nounits"]))
     if system == "Windows":
