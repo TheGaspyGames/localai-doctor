@@ -5,6 +5,27 @@ from rich.text import Text
 
 LABELS = {
     "en": {
+        "cpu": "Processor",
+        "architecture": "Architecture",
+        "cores": "Cores (physical / logical)",
+        "instructions": "CPU instructions",
+        "supported": "Reported available",
+        "unsupported": "Not reported available",
+        "shared": "Shared system memory (not VRAM)",
+        "readiness": "RAM-only readiness",
+        "limited": "Limited headroom",
+        "small_models": "Small models",
+        "moderate": "Moderate headroom",
+        "more_headroom": "More headroom",
+        "estimates": "Illustrative model memory estimates",
+        "model": "Model",
+        "bits": "Bits",
+        "weights": "Ideal weights (GiB)",
+        "budget": "Planning budget (GiB)",
+        "budget_status": "RAM budget",
+        "budget_met": "Met",
+        "budget_not_met": "Not met",
+        "estimate_warning": "Budget = ideal weights x 1.25 + 2 GiB; not a measured requirement. KV cache, context and runtime may exceed it. No model was run.",
         "local_api": "Local compatible API (:1234)",
         "api_model": "API-reported model",
         "status_reachable": "Responding",
@@ -39,6 +60,27 @@ LABELS = {
         "no_models": "No installed models reported.",
     },
     "es": {
+        "cpu": "Procesador",
+        "architecture": "Arquitectura",
+        "cores": "Núcleos (físicos / lógicos)",
+        "instructions": "Instrucciones CPU",
+        "supported": "Disponible según sistema",
+        "unsupported": "No disponible según sistema",
+        "shared": "Memoria compartida (no VRAM)",
+        "readiness": "Preparación según RAM",
+        "limited": "Margen limitado",
+        "small_models": "Modelos pequeños",
+        "moderate": "Margen moderado",
+        "more_headroom": "Mayor margen",
+        "estimates": "Estimaciones orientativas de memoria",
+        "model": "Modelo",
+        "bits": "Bits",
+        "weights": "Pesos ideales (GiB)",
+        "budget": "Presupuesto (GiB)",
+        "budget_status": "Margen RAM",
+        "budget_met": "Suficiente según cálculo",
+        "budget_not_met": "Inferior al cálculo",
+        "estimate_warning": "Presupuesto = pesos ideales x 1,25 + 2 GiB; no es un requisito medido. La caché KV, el contexto y el motor pueden superar esa cifra. No se ejecutó ningún modelo.",
         "local_api": "API local compatible (:1234)",
         "api_model": "Modelo informado por API",
         "status_reachable": "Responde",
@@ -78,7 +120,7 @@ LABELS = {
 def render_report(report, lang="en", console=None):
     console = console or Console()
     labels = LABELS[lang]
-    table = Table(title="LocalAI Doctor " + report.get("version", "0.3.0"), show_header=False)
+    table = Table(title="LocalAI Doctor " + report.get("version", "0.4.0"), show_header=False)
     table.add_column(style="cyan")
     table.add_column()
     def add(label, value):
@@ -86,6 +128,11 @@ def render_report(report, lang="en", console=None):
         table.add_row(labels[label], Text(str(value)))
     add("system", report["os"])
     add("python", report["python"])
+    cpu = report["cpu"]
+    add("cpu", cpu["name"] or labels["unknown"])
+    add("architecture", cpu["architecture"])
+    add("cores", "{} / {}".format(cpu["physical_cores"] or labels["unknown"], cpu["logical_cores"] or labels["unknown"]))
+    add("instructions", ", ".join("{}: {}".format(k.upper(), labels["unknown"] if v is None else labels["supported"] if v else labels["unsupported"]) for k, v in cpu["instructions"].items()))
     add("ram", f'{report["ram_available_gib"]} / {report["ram_total_gib"]} GiB')
     if not report["gpus"]:
         add("gpu", labels["no_gpu"])
@@ -93,6 +140,8 @@ def render_report(report, lang="en", console=None):
         memory = card["vram_mib"]
         size = f"{memory} MiB" if memory is not None else labels["unknown"]
         add("gpu", f'{card["name"]} | VRAM: {size} ({card["source"]})')
+        if "shared_system_mib" in card:
+            add("shared", "{} MiB".format(card["shared_system_mib"]))
     add("path", labels["yes" if report["ollama_on_path"] else "no"])
     add("service", labels["yes" if report["ollama_reachable"] else "offline"])
     for model in report["models"]:
@@ -111,7 +160,15 @@ def render_report(report, lang="en", console=None):
             add("mcp_entry", "#{}: {}".format(entry["index"], result))
     tier = report["model_tier"]
     add("guidance", labels["insufficient_headroom"] if tier == "insufficient_headroom" else labels["tier"].format(tier=tier))
+    add("readiness", labels[report["readiness"]["level"]])
     console.print(table)
+    estimates = Table(title=labels["estimates"])
+    for column in ("model", "bits", "weights", "budget", "budget_status"):
+        estimates.add_column(labels[column])
+    for row in report["model_estimates"]:
+        estimates.add_row(row["name"], str(row["bits"]), str(row["ideal_weights_gib"]), str(row["planning_budget_gib"]), labels["budget_met"] if row["ram_budget_met"] else labels["budget_not_met"])
+    console.print(estimates)
+    console.print(Text(labels["estimate_warning"], style="yellow"))
     console.print(Text(labels["caveat"], style="yellow"))
     for note in report["notes"]:
         console.print(Text(labels.get(note, note)))

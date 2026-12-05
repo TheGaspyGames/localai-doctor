@@ -1,9 +1,7 @@
 # Roadmap
 
-- Validate v0.3.0 on real LM Studio and MCP installations.
-- Investigate reliable Windows AMD/Intel VRAM reporting.
-- Validate Ollama with real model installations and different versions.
-- Expand MCP format support after testing.
-- Consider packaging, concrete model recommendations with sourced requirements, and releases after real-world testing.
-
-Planned work is not a claim of completed features.
+- Validate DXGI on real integrated and discrete GPUs.
+- Validate active Ollama/LM Studio and real MCP configurations.
+- Improve estimates with model-specific KV cache calculations.
+- Build and smoke-test a standalone Windows executable.
+- Gather real user feedback before a public release.

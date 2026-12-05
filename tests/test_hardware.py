@@ -12,7 +12,7 @@ class HardwareTests(unittest.TestCase):
     def test_windows_without_nvidia(self):
         def run(args):
             return '[{"Name":"AMD Radeon"},{"Name":"Intel Graphics"}]' if args[0] == "powershell.exe" else None
-        cards = detect_gpus("Windows", run)
+        cards = detect_gpus("Windows", run, dxgi_probe=lambda: [])
         self.assertEqual(len(cards), 2)
         self.assertIsNone(cards[0]["vram_mib"])
 
@@ -32,7 +32,7 @@ class HardwareTests(unittest.TestCase):
         self.assertIsNone(detect_gpus("Darwin", run)[0]["vram_mib"])
 
     def test_no_tools(self):
-        self.assertEqual(detect_gpus("Windows", lambda args: None), [])
+        self.assertEqual(detect_gpus("Windows", lambda args: None, dxgi_probe=lambda: []), [])
 
     def test_tier_boundaries(self):
         self.assertEqual(model_tier(3.99), "insufficient_headroom")
