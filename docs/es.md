@@ -11,3 +11,9 @@ El informe muestra RAM, GPU detectadas, VRAM cuando puede medirse y el estado de
 Las sugerencias de tamaño de modelo son aproximaciones basadas en RAM disponible, no pruebas de compatibilidad.
 
 Para exportar: `python doctor.py --lang es --export report.json`. No sobrescribe archivos existentes. Para automatizar: `python doctor.py --json`. Revisa la información privada antes de compartir informes.
+
+## Integraciones opcionales
+
+Con `python doctor.py --lang es --lm-studio` se consulta únicamente la API local compatible con OpenAI en 127.0.0.1:1234. Puede corresponder a LM Studio u otro servidor compatible. No ejecuta ni descarga modelos. Si requiere autenticación, se informa sin pedir tokens.
+
+Para validar la estructura de un JSON con `mcpServers`: `python doctor.py --lang es --mcp-config ruta/config.json`. No se ejecutan comandos ni se conectan servidores MCP. El informe solo muestra índices y problemas; no incluye nombres ni valores de configuración. No verifica el funcionamiento de un servidor ni admite todos los formatos de configuración.
