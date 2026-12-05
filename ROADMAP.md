@@ -1,7 +1,6 @@
 # Roadmap
 
-- Validate DXGI on real integrated and discrete GPUs.
-- Validate active Ollama/LM Studio and real MCP configurations.
-- Improve estimates with model-specific KV cache calculations.
-- Build and smoke-test a standalone Windows executable.
-- Gather real user feedback before a public release.
+- Validate the Windows x64 preview executable on real hardware.
+- Review third-party notices before distributing an official release.
+- Gather external feedback and validate NVIDIA/Intel GPUs and active local AI engines.
+- Improve context-aware estimates and expand platform support.

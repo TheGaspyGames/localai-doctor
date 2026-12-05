@@ -5,3 +5,10 @@ venv/
 .env
 .env.*
 .pytest_cache/
+dist/
+build/
+release/
+*.spec
+informe*.json
+smoke-report.json
+demo-mcp.json

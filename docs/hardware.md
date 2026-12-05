@@ -6,7 +6,7 @@ Sources: [DXGI descriptor](https://learn.microsoft.com/en-us/windows/win32/api/d
 
 The RAM-only readiness rubric is below 4 GiB limited, 4 to below 8 small models, 8 to below 16 moderate, and 16 or above more headroom. It is not a benchmark.
 
-The catalog is illustrative, not a latest-model ranking. See publisher cards for parameter counts and licenses: [1.5B](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct), [3B](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct), [7B](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct).
+The catalog is illustrative, not a latest-model ranking. See publisher cards for parameter counts and licenses: [0.5B](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF), [14B](https://huggingface.co/Qwen/Qwen2.5-14B-Instruct), [1.5B](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct), [3B](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct), [7B](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct).
 
 Ideal weights = parameters x nominal bits / 8 / 2^30 GiB. Illustrative budget = weights x 1.25 + 2 GiB. This is a heuristic, not a publisher requirement. Actual memory can exceed this estimate; no speed, GPU offload or compatibility is predicted.
 

@@ -7,10 +7,25 @@ from pathlib import Path
 import psutil
 
 CATALOG = (
+    ("Qwen2.5-0.5B-Instruct", 0.49, "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF"),
     ("Qwen2.5-1.5B-Instruct", 1.54, "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct"),
     ("Qwen2.5-3B-Instruct", 3.09, "https://huggingface.co/Qwen/Qwen2.5-3B-Instruct"),
     ("Qwen2.5-7B-Instruct", 7.61, "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct"),
+    ("Qwen2.5-14B-Instruct", 14.7, "https://huggingface.co/Qwen/Qwen2.5-14B-Instruct"),
 )
+
+
+def processor_name():
+    if sys.platform == "win32":
+        try:
+            import winreg
+            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"HARDWARE\DESCRIPTION\System\CentralProcessor\0") as key:
+                name, _ = winreg.QueryValueEx(key, "ProcessorNameString")
+                if isinstance(name, str) and name.strip():
+                    return name.strip()
+        except (OSError, ImportError):
+            pass
+    return platform.processor() or None
 
 
 def cpu_info():
@@ -34,7 +49,7 @@ def cpu_info():
                     flags = {name: all(name in row for row in rows) for name in flags}
             except (OSError, ValueError):
                 pass
-    return {"name": platform.processor() or None, "architecture": architecture,
+    return {"name": processor_name(), "architecture": architecture,
             "physical_cores": psutil.cpu_count(logical=False),
             "logical_cores": psutil.cpu_count(logical=True), "instructions": flags}
 

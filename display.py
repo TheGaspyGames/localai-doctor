@@ -5,6 +5,7 @@ from rich.text import Text
 
 LABELS = {
     "en": {
+        "disk": "Working volume free space",
         "cpu": "Processor",
         "architecture": "Architecture",
         "cores": "Cores (physical / logical)",
@@ -60,6 +61,7 @@ LABELS = {
         "no_models": "No installed models reported.",
     },
     "es": {
+        "disk": "Espacio libre del volumen actual",
         "cpu": "Procesador",
         "architecture": "Arquitectura",
         "cores": "Núcleos (físicos / lógicos)",
@@ -120,7 +122,7 @@ LABELS = {
 def render_report(report, lang="en", console=None):
     console = console or Console()
     labels = LABELS[lang]
-    table = Table(title="LocalAI Doctor " + report.get("version", "0.4.0"), show_header=False)
+    table = Table(title="LocalAI Doctor " + report.get("version", "0.5.0"), show_header=False)
     table.add_column(style="cyan")
     table.add_column()
     def add(label, value):
@@ -134,6 +136,8 @@ def render_report(report, lang="en", console=None):
     add("cores", "{} / {}".format(cpu["physical_cores"] or labels["unknown"], cpu["logical_cores"] or labels["unknown"]))
     add("instructions", ", ".join("{}: {}".format(k.upper(), labels["unknown"] if v is None else labels["supported"] if v else labels["unsupported"]) for k, v in cpu["instructions"].items()))
     add("ram", f'{report["ram_available_gib"]} / {report["ram_total_gib"]} GiB')
+    free = report.get("working_volume_free_gib")
+    add("disk", labels["unknown"] if free is None else f"{free} GiB")
     if not report["gpus"]:
         add("gpu", labels["no_gpu"])
     for card in report["gpus"]:

@@ -2,6 +2,8 @@
 import json
 import platform
 import shutil
+from privacy import share_safe
+from pathlib import Path
 from integrations import check_local_api, check_mcp_file
 from hardware import detect_gpus, model_tier
 from intelligence import cpu_info, model_estimates, readiness
@@ -11,7 +13,7 @@ from urllib import request, error
 import psutil
 
 BASE = "http://127.0.0.1:11434"
-VERSION = "0.4.0"
+VERSION = "0.5.0"
 
 
 def query(path, payload=None, base=BASE):
@@ -46,6 +48,12 @@ def diagnose(fetch=query, gpu_probe=detect_gpus, api_probe=None, mcp_path=None, 
         "notes": [],
     }
     report["version"] = VERSION
+    report["schema_version"] = 2
+    try:
+        free = shutil.disk_usage(Path.cwd()).free
+        report["working_volume_free_gib"] = round(free / 1024**3, 2)
+    except OSError:
+        report["working_volume_free_gib"] = None
     report["gpus"] = gpu_probe()
     report["cpu"] = cpu_probe()
     report["model_estimates"] = model_estimates(report["ram_available_gib"], bits)
@@ -94,10 +102,13 @@ def main():
     parser.add_argument("--lm-studio", action="store_true", help="Check local OpenAI-compatible API on port 1234")
     parser.add_argument("--mcp-config", metavar="PATH", help="Inspect an MCP JSON file without executing servers")
     parser.add_argument('--bits', type=int, choices=[4, 8, 16], default=4, help='Nominal weight precision for estimates')
+    parser.add_argument("--share-safe", action="store_true", help="Remove CPU/GPU names and installed model identifiers; JSON only")
     args = parser.parse_args()
+    if args.share_safe and not (args.json or args.export):
+        parser.error("--share-safe requires --json or --export")
     probe = (lambda: check_local_api(lambda: query("/v1/models", base="http://127.0.0.1:1234"))) if args.lm_studio else None
     report = diagnose(api_probe=probe, mcp_path=args.mcp_config, bits=args.bits)
-    encoded = json.dumps(report, indent=2, ensure_ascii=True)
+    encoded = json.dumps(share_safe(report) if args.share_safe else report, indent=2, ensure_ascii=True)
     if args.export:
         try:
             with open(args.export, "x", encoding="utf-8") as file:
@@ -106,7 +117,7 @@ def main():
             parser.error(f"Cannot create report: {exc}")
     if args.json:
         print(encoded)
-    else:
+    elif not args.share_safe:
         render_report(report, args.lang)
 
 
